@@ -1,0 +1,8 @@
+langchain 
+langgraph
+uvicorn
+datasets
+langchain-google-genai
+pandas
+fastapi
+python-dotenv
