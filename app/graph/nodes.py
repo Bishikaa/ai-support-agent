@@ -10,7 +10,7 @@ def first_node (state) -> State:
     'delivery_options', 'delivery_period', 'edit_account', 'get_invoice', 'get_refund',
     'newsletter_subscription', 'payment_issue', 'place_order', 'recover_password',
     'registration_problems', 'review', 'set_up_shipping_address', 'switch_account',
-    'track_order', 'track_refund'
+    'track_order', 'track_refund','price_inquiry','provide_order_details','payment_confirmation'
 ]
     
     Customer_message = state["message"]
@@ -22,7 +22,11 @@ def first_node (state) -> State:
 """
     
     response = llm.invoke(prompt)
-    state["predicted_intent"] = response.content
+    if isinstance(response.content, list):
+        state["predicted_intent"] = response.content[0]["text"].strip()
+    else:
+        state["predicted_intent"] = response.content.strip()
+        
     return state
 
     
