@@ -1,5 +1,6 @@
 from app.config import llm 
 from app.graph.state import State
+from app.tools.product_tools import query_price
 
 def first_node (state) -> State:
 
@@ -29,7 +30,42 @@ def first_node (state) -> State:
         
     return state
 
-    
+
+def price_lookup_node(state) -> State:
+    Customer_message = state["message"]
+
+    extract_prompt = f"""
+        Extract only the product name the customer is asking the price for.
+        Respond with just the product name, nothing else.
+        Message: {Customer_message}
+"""
+    extract_response = llm.invoke(extract_prompt)
+    if isinstance(extract_response.content, list):
+        product_query = extract_response.content[0]["text"].strip()
+    else:
+        product_query = extract_response.content.strip()
+
+    state["product_query"] = product_query
+
+    result = query_price(product_query)
+
+    reply_prompt = f"""
+        You are a friendly shop assistant. Based on this lookup result, write ONE short, warm reply.
+
+        If status is "not_found": ask the customer to specify which product they mean.
+        If status is "single_match": tell them the price and ask if they'd like to place an order.
+        If status is "multiple_matches": list the matching product names and ask which one they mean.
+
+        Lookup result: {result}
+"""
+    reply_response = llm.invoke(reply_prompt)
+    if isinstance(reply_response.content, list):
+        state["final_response"] = reply_response.content[0]["text"].strip()
+    else:
+        state["final_response"] = reply_response.content.strip()
+
+    return state
+
 
 
 
