@@ -23,7 +23,7 @@ def query_price(product_name :str):
     products = []
     for r in rows:
         product = {
-            "product_id " : r[0],
+            "product_id" : r[0],
             "product_name" : r[1],
             "category" : r[2],
             "price" : r[3]
@@ -34,7 +34,7 @@ def query_price(product_name :str):
     if len(products) == 1 :
         return {"status" : "single_match" , "product" : products[0]}
     else:
-        return {"status" : "multiple_match", "products" : products}
+        return {"status" : "multiple_matches", "products" : products}
 
 
 if __name__ == "__main__":
